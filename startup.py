@@ -89,6 +89,12 @@ def main():
             "command": "npm start",
             "cwd": os.path.join(base_dir, "backend"),
             "color": "\033[92m"  # Green
+        },
+        {
+            "name": "DL_SERVICE",
+            "command": "python main.py",
+            "cwd": os.path.join(base_dir, "DL"),
+            "color": "\033[93m"  # Yellow
         }
     ]
     

@@ -1,4 +1,5 @@
 const User = require('../models/user.model');
+const Upload = require('../models/upload.model');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -198,8 +199,130 @@ const logout = async (req, res) => {
     }
 };
 
+/**
+ * Get User Profile
+ * Returns user info and prediction statistics
+ */
+const getProfile = async (req, res) => {
+    try {
+        const userId = req.userId;
+
+        const user = await User.findById(userId).select('-password');
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        // Get prediction stats
+        const totalPredictions = await Upload.countDocuments({ userId });
+
+        // Get favorite model (most used)
+        const mongoose = require('mongoose');
+        const modelStats = await Upload.aggregate([
+            { $match: { userId: new mongoose.Types.ObjectId(userId) } },
+            { $group: { _id: '$prediction.modelUsed', count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+            { $limit: 1 }
+        ]);
+        const favoriteModel = modelStats.length > 0 ? modelStats[0]._id : 'None';
+
+        // Average confidence
+        const confidenceStats = await Upload.aggregate([
+            { $match: { userId: new mongoose.Types.ObjectId(userId) } },
+            { $group: { _id: null, avgConfidence: { $avg: '$prediction.confidence' } } }
+        ]);
+        const avgConfidence = confidenceStats.length > 0 ? Math.round(confidenceStats[0].avgConfidence * 10) / 10 : 0;
+
+        res.status(200).json({
+            success: true,
+            data: {
+                username: user.uname,
+                email: user.email,
+                createdAt: user.createdAt,
+                stats: {
+                    totalPredictions,
+                    favoriteModel,
+                    avgConfidence
+                }
+            }
+        });
+
+    } catch (error) {
+        console.error('Get Profile Error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error',
+            error: error.message
+        });
+    }
+};
+
+/**
+ * Change Password
+ * Updates user's password
+ */
+const changePassword = async (req, res) => {
+    try {
+        const userId = req.userId;
+        const { currentPassword, newPassword } = req.body;
+
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({
+                success: false,
+                message: 'Current and new passwords are required'
+            });
+        }
+
+        if (newPassword.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: 'New password must be at least 8 characters'
+            });
+        }
+
+        const user = await User.findById(userId);
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        // Verify current password
+        const isValid = await bcrypt.compare(currentPassword, user.password);
+        if (!isValid) {
+            return res.status(401).json({
+                success: false,
+                message: 'Current password is incorrect'
+            });
+        }
+
+        // Hash new password
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(newPassword, salt);
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'Password changed successfully'
+        });
+
+    } catch (error) {
+        console.error('Change Password Error:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error',
+            error: error.message
+        });
+    }
+};
+
 module.exports = {
     signup,
     login,
     logout,
+    getProfile,
+    changePassword,
 };

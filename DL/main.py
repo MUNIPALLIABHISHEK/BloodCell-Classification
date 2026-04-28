@@ -48,7 +48,12 @@ async def lifespan(app: FastAPI):
     
     try:
         model_loader = ModelLoader(models_dir="models")
-        model_loader.load_all_models()
+        # Only load lightweight detection models and the default classification model at startup
+        # Other heavy models (like ResNet, CNN) will lazy-load on demand
+        print("Loading essential models...")
+        model_loader.load_detection_model()
+        model_loader.load_detection_count_model()
+        model_loader.load_classification_model('mobilenet-v2')
         predictor = BloodCellPredictor(model_loader)
         print("✓ API ready to serve predictions!")
         print("=" * 60)
@@ -469,5 +474,5 @@ if __name__ == "__main__":
         "main:app",
         host="0.0.0.0",
         port=8000,
-        reload=True
+        reload=False
     )

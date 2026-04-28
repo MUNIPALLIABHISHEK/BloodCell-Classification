@@ -1,73 +1,99 @@
 import React from "react";
 import "./main.css";
-import { Link } from "react-router-dom";
-import logo from "../../assets/logo.png";
 import Card from "./card";
+import logo from "../../assets/logo.png";
 
-function Home() {
+const Home = () => {
     return (
         <div className="home">
-
-            {/* NAVBAR */}
+            {/* ================= NAVBAR ================= */}
             <nav className="navbar">
-
-                {/* LEFT SECTION */}
                 <div className="navbar-left">
-                    <img src={logo} alt="HemoVision Logo" className="logo-img" />
-
+                    <img src={logo} className="logo-img" alt="HemoVision Logo" />
                     <div className="brand-container">
-                        <div className="brand-name">HemoVision</div>
-                        <div className="brand-tagline">
-                            Microscopic Blood Cell Analysis Platform
-                        </div>
+                        <span className="brand-name">HemoVision</span>
+                        <span className="brand-tagline">Blood Cell Classification Platform</span>
                     </div>
                 </div>
 
-                {/* CENTER SECTION */}
                 <div className="navbar-center">
-                    <h1 className="project-title">
-                        Multi-Class Classification of Blood Cell Types<br />
-                        Through Image Recognition
-                    </h1>
+                    <span className="project-title">Deep Learning Based Blood Cell Classifier</span>
                 </div>
 
-                {/* RIGHT SECTION */}
                 <ul className="navbar-right">
-                    <li><Link to="/authenticate?type=signup">Signup</Link></li>
-                    <li><Link to="/authenticate?type=login">Login</Link></li>
+                    <li><a href="/authenticate?type=login">Login</a></li>
+                    <li><a href="/authenticate?type=signup">Sign Up</a></li>
                 </ul>
             </nav>
 
-            {/* HERO SECTION */}
+            {/* ================= HERO ================= */}
             <section className="hero">
-                <video
-                    className="hero-video"
-                    src="/videos/background.mp4"
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                />
-                <div className="hero-overlay"></div>
+                <div className="hero-animated-bg" />
+                <div className="hero-overlay" />
+
+                {/* Floating particles */}
+                <div className="hero-particles">
+                    {[...Array(8)].map((_, i) => (
+                        <div key={i} className="hero-particle" style={{
+                            left: `${10 + Math.random() * 80}%`,
+                            top: `${10 + Math.random() * 80}%`,
+                            animationDelay: `${Math.random() * 5}s`,
+                            animationDuration: `${8 + Math.random() * 6}s`,
+                            width: `${6 + Math.random() * 10}px`,
+                            height: `${6 + Math.random() * 10}px`,
+                        }} />
+                    ))}
+                </div>
 
                 <div className="hero-content">
                     <h1>
-                        Structured Classification of <br />
-                        <span>Peripheral Blood Cells</span>
+                        Intelligent <span>Blood Cell</span> Analysis
                     </h1>
                     <p>
-                        A clinically inspired, image-based decision support system designed
-                        to assist hematological analysis by delivering consistent,
-                        reproducible interpretation of microscopic blood smear images.
+                        Leveraging deep learning to classify blood cells with clinical-grade 
+                        accuracy. Powered by ResNet, DenseNet, MobileNet, Vision Transformer, 
+                        and YOLOv8 — all in one unified diagnostic platform.
                     </p>
+                    <div className="hero-buttons">
+                        <a href="/authenticate?type=signup" className="hero-btn hero-btn-primary">
+                            Get Started
+                        </a>
+                        <a href="/authenticate?type=login" className="hero-btn hero-btn-secondary">
+                            Login
+                        </a>
+                    </div>
                 </div>
 
-                {/* PROJECT INFO CARD */}
                 <Card />
             </section>
 
+            {/* ================= FEATURES SECTION ================= */}
+            <section className="features-section">
+                <div className="features-grid">
+                    <div className="feature-card">
+                        <div className="feature-icon-box" style={{ background: 'linear-gradient(135deg, #22d3ee, #3b82f6)' }}>🔬</div>
+                        <h3>Multi-Model Classification</h3>
+                        <p>Choose from 6 deep learning architectures including CNN, ResNet, DenseNet, MobileNet, EfficientNet, and Vision Transformer.</p>
+                    </div>
+                    <div className="feature-card">
+                        <div className="feature-icon-box" style={{ background: 'linear-gradient(135deg, #8b5cf6, #ec4899)' }}>📍</div>
+                        <h3>Object Detection</h3>
+                        <p>YOLOv8-powered cell detection with precise bounding box annotations and real-time localization in microscopic images.</p>
+                    </div>
+                    <div className="feature-card">
+                        <div className="feature-icon-box" style={{ background: 'linear-gradient(135deg, #f59e0b, #ef4444)' }}>📊</div>
+                        <h3>Cell Counting</h3>
+                        <p>Automated WBC and RBC counting with density estimation, providing instant differential blood cell analysis.</p>
+                    </div>
+                    <div className="feature-card">
+                        <div className="feature-icon-box" style={{ background: 'linear-gradient(135deg, #10b981, #22d3ee)' }}>📄</div>
+                        <h3>PDF Reports</h3>
+                        <p>Generate professional clinical-style analysis reports with predictions, confidence scores, and cell counts for documentation.</p>
+                    </div>
+                </div>
+            </section>
         </div>
     );
-}
+};
 
 export default Home;

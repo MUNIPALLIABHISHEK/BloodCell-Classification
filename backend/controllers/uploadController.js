@@ -236,6 +236,32 @@ const getUploadStats = async (req, res) => {
             value: item.count
         }));
 
+        // Average confidence
+        const confidenceAgg = await Upload.aggregate([
+            { $match: { userId: new mongoose.Types.ObjectId(userId) } },
+            { $group: { _id: null, avgConfidence: { $avg: '$prediction.confidence' }, avgProcessingTime: { $avg: '$processingTime' } } }
+        ]);
+        const avgConfidence = confidenceAgg.length > 0 ? Math.round(confidenceAgg[0].avgConfidence * 10) / 10 : 0;
+        const avgProcessingTime = confidenceAgg.length > 0 ? Math.round(confidenceAgg[0].avgProcessingTime || 0) : 0;
+
+        // Predictions over time (last 30 days)
+        const thirtyDaysAgo = new Date();
+        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const predictionsOverTime = await Upload.aggregate([
+            { $match: { userId: new mongoose.Types.ObjectId(userId), createdAt: { $gte: thirtyDaysAgo } } },
+            { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } }, count: { $sum: 1 } } },
+            { $sort: { _id: 1 } }
+        ]);
+        const timeline = predictionsOverTime.map(item => ({ date: item._id, count: item.count }));
+
+        // Model usage breakdown (all models)
+        const allModelStats = await Upload.aggregate([
+            { $match: { userId: new mongoose.Types.ObjectId(userId) } },
+            { $group: { _id: '$prediction.modelUsed', count: { $sum: 1 } } },
+            { $sort: { count: -1 } }
+        ]);
+        const modelBreakdown = allModelStats.map(item => ({ model: item._id, count: item.count }));
+
         res.status(200).json({
             success: true,
             data: {
@@ -243,7 +269,11 @@ const getUploadStats = async (req, res) => {
                 uploadsToday,
                 mostUsedModel,
                 uniqueCellTypes,
-                distribution
+                distribution,
+                avgConfidence,
+                avgProcessingTime,
+                timeline,
+                modelBreakdown
             }
         });
 

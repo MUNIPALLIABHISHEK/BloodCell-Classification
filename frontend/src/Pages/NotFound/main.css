@@ -1,0 +1,113 @@
+.not-found {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--g-gradient-mesh);
+    position: relative;
+    overflow: hidden;
+    font-family: 'Outfit', 'Inter', sans-serif;
+}
+
+.nf-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.nf-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(34,211,238,0.3), rgba(139,92,246,0.3));
+    animation: particleFloat 8s ease-in-out infinite;
+    filter: blur(1px);
+}
+
+.nf-content {
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    padding: 40px;
+}
+
+.nf-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.nf-4 {
+    font-size: 120px;
+    font-weight: 800;
+    background: var(--g-gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+}
+
+.nf-cell {
+    font-size: 80px;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(34,211,238,0.3));
+}
+
+.nf-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--g-text-primary);
+    margin-bottom: 12px;
+    font-family: 'Outfit', sans-serif;
+}
+
+.nf-desc {
+    font-size: 16px;
+    color: var(--g-text-secondary);
+    max-width: 420px;
+    margin: 0 auto 32px;
+    line-height: 1.7;
+}
+
+.nf-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+}
+
+.nf-btn {
+    padding: 14px 32px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.nf-btn-primary {
+    background: var(--g-gradient-primary);
+    color: #0b0e1a;
+}
+
+.nf-btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(34,211,238,0.3);
+}
+
+.nf-btn-secondary {
+    background: var(--g-glass-bg);
+    color: var(--g-text-primary);
+    border: 1px solid var(--g-glass-border);
+    backdrop-filter: blur(var(--g-blur));
+}
+
+.nf-btn-secondary:hover {
+    background: var(--g-glass-hover);
+    transform: translateY(-3px);
+    box-shadow: var(--g-shadow-md);
+}

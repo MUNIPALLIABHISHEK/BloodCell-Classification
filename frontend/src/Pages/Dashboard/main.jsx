@@ -2,10 +2,23 @@ import React, { useState, useEffect } from "react";
 import "./main.css";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import BloodCellsBackground from "./BloodCellsBackground";
 import DashboardPage from "./pages/DashboardPage";
 import PredictPage from "./pages/PredictPage";
 import HistoryPage from "./pages/HistoryPage";
 import ModelsSummaryPage from "./pages/ModelsSummaryPage";
+import CellInfoPage from "./pages/CellInfoPage";
+import DietaryPage from "./pages/DietaryPage";
+import ProfilePage from "./pages/ProfilePage";
+import QuizPage from "./pages/QuizPage";
+import CellViewerPage from "./pages/CellViewerPage";
+import MicroscopePage from "./pages/MicroscopePage";
+import BloodFlowSimulatorPage from "./pages/BloodFlowSimulatorPage";
+import LabReportPage from "./pages/LabReportPage";
+import MacrophageGamePage from "./pages/MacrophageGamePage";
+import CellSorterGamePage from "./pages/CellSorterGamePage";
+import BuildCellGamePage from "./pages/BuildCellGamePage";
+import HemoBot from "./HemoBot";
 import { getUploadStats, getUserUploads } from "../../helpers/uploadApi";
 import { getHistory } from "../../helpers/historyApi";
 import { saveToCache, getFromCache, CACHE_KEYS, clearCache, clearCacheByPrefix } from "../../helpers/cache";
@@ -162,6 +175,50 @@ const Dashboard = () => {
         models: {
             title: "Models Summary",
             subtitle: "Available AI models for blood cell classification"
+        },
+        cellinfo: {
+            title: "Cell Encyclopedia",
+            subtitle: "Learn about different blood cell types"
+        },
+        dietary: {
+            title: "Dietary Recommendations",
+            subtitle: "Nutrition for optimal blood health"
+        },
+        profile: {
+            title: "Profile & Settings",
+            subtitle: "Manage your account and preferences"
+        },
+        quiz: {
+            title: "Blood Health Quiz",
+            subtitle: "Test your hematology knowledge"
+        },
+        cellviewer: {
+            title: "3D Cell Viewer",
+            subtitle: "Interactive 3D exploration of blood cells"
+        },
+        microscope: {
+            title: "Virtual Microscope",
+            subtitle: "Analyze cell images with optical filters & stains"
+        },
+        simulator: {
+            title: "Live Flow Simulator",
+            subtitle: "Visualize how diet affects cardiovascular flow"
+        },
+        report: {
+            title: "Premium Lab Report",
+            subtitle: "Generate and print your diagnostic data sheet"
+        },
+        macrophage: {
+            title: "Macrophage Mayhem",
+            subtitle: "Arcade Action: Hunt down pathogens!"
+        },
+        cellsorter: {
+            title: "Cell Sorter Rush",
+            subtitle: "60-Second Classification Drill"
+        },
+        buildcell: {
+            title: "Build-A-Cell",
+            subtitle: "Interactive Biological Puzzle"
         }
     };
 
@@ -191,6 +248,28 @@ const Dashboard = () => {
                 );
             case "models":
                 return <ModelsSummaryPage />;
+            case "cellinfo":
+                return <CellInfoPage />;
+            case "dietary":
+                return <DietaryPage />;
+            case "profile":
+                return <ProfilePage />;
+            case "quiz":
+                return <QuizPage />;
+            case "cellviewer":
+                return <CellViewerPage />;
+            case "microscope":
+                return <MicroscopePage />;
+            case "simulator":
+                return <BloodFlowSimulatorPage />;
+            case "report":
+                return <LabReportPage />;
+            case "macrophage":
+                return <MacrophageGamePage />;
+            case "cellsorter":
+                return <CellSorterGamePage />;
+            case "buildcell":
+                return <BuildCellGamePage />;
             default:
                 return (
                     <DashboardPage 
@@ -206,16 +285,24 @@ const Dashboard = () => {
 
     return (
         <div className="dashboard">
+            {/* Animated Background Mesh with Blood Floating Cells */}
+            <BloodCellsBackground />
+            
             <Sidebar activePage={activePage} onPageChange={setActivePage} />
             
             <main className="main">
                 <Header 
                     currentTime={currentTime}
-                    title={pageConfig[activePage].title}
-                    subtitle={pageConfig[activePage].subtitle}
+                    title={pageConfig[activePage]?.title || "Dashboard"}
+                    subtitle={pageConfig[activePage]?.subtitle || ""}
                 />
-                {renderPage()}
+                <div className="page-transition" key={activePage}>
+                    {renderPage()}
+                </div>
             </main>
+            
+            {/* Context-Aware Floating Chatbot */}
+            <HemoBot />
         </div>
     );
 };

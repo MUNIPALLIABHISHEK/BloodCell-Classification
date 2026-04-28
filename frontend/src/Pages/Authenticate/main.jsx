@@ -11,8 +11,6 @@ const SERVER_URL = import.meta.env.VITE_SERVER_URL || "http://localhost";
 const PORT = import.meta.env.VITE_PORT || "9001";
 const ENDPOINT = import.meta.env.VITE_ENDPOINT || "api";
 
-console.log("Environment Variables:", { SERVER_URL, PORT, ENDPOINT });
-
 function Auth() {
 
     const navigate = useNavigate();
@@ -26,6 +24,7 @@ function Auth() {
 
     const [mode, setMode] = useState(getInitialMode());
     const [showPassword, setShowPassword] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [form, setForm] = useState({
         username: "",
@@ -35,6 +34,7 @@ function Auth() {
     });
 
     const [errors, setErrors] = useState({});
+    const [focusedField, setFocusedField] = useState(null);
 
     /* ================= CHECK FOR EXISTING TOKEN ================= */
     useEffect(() => {
@@ -140,6 +140,7 @@ function Auth() {
 
         // Clear errors if validation passed
         setErrors({});
+        setIsSubmitting(true);
 
         try {
             // Prepare data for API
@@ -156,7 +157,6 @@ function Auth() {
             // Make API request
             const endpoint = mode === "login" ? "login" : "signup";
             const apiUrl = `${SERVER_URL}:${PORT}/${ENDPOINT}/auth/${endpoint}`;
-            console.log("API URL:", apiUrl);
             
             const response = await axios.post(apiUrl,apiData,{
                     withCredentials: true // Enable sending/receiving cookies
@@ -169,13 +169,12 @@ function Auth() {
             // Store token in localStorage
             if (response.data.token) {
                 localStorage.setItem('token', response.data.token);
-                console.log("Token stored in localStorage:", localStorage.getItem('token'));
             }
 
             // Defer navigation to next event loop tick to ensure localStorage has persisted
             setTimeout(() => {
                 navigate('/dashboard');
-            }, 2000);
+            }, 1500);
 
         } catch (error) {
             console.error("Error:", error);
@@ -184,12 +183,14 @@ function Auth() {
             if (error.response?.data?.message) {
                 errorToast(error.response.data.message);
             } else {
-                alert(
+                errorToast(
                     mode === "login"
                         ? "Login failed. Please try again."
                         : "Signup failed. Please try again."
                 );
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -200,7 +201,10 @@ function Auth() {
         <div className="auth">
             <div className="auth-container">
             {/* ================= LEFT 45% ================= */}
-            <div className="auth-left background-image">
+            <div className="auth-left">
+                {/* Animated gradient bg */}
+                <div className="auth-gradient-bg" />
+                
                 {/* Back Button */}
                 <div
                     className="back-home-btn"
@@ -215,6 +219,17 @@ function Auth() {
                         Advanced Blood Cell Classification Platform
                         engineered for modern healthcare ecosystems.
                     </p>
+                    <div className="auth-features">
+                        <div className="auth-feature">
+                            <span>🔬</span> Multi-model classification
+                        </div>
+                        <div className="auth-feature">
+                            <span>📊</span> Real-time analytics
+                        </div>
+                        <div className="auth-feature">
+                            <span>📄</span> PDF report generation
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -226,9 +241,14 @@ function Auth() {
                 <div className="auth-card">
                     <h2>
                         {mode === "login"
-                            ? "Login Form"
-                            : "Signup Form"}
+                            ? "Welcome Back"
+                            : "Create Account"}
                     </h2>
+                    <p className="auth-card-subtitle">
+                        {mode === "login"
+                            ? "Sign in to access your dashboard"
+                            : "Join HemoVision to start analyzing"}
+                    </p>
 
                     {/* Toggle */}
                     <div className="toggle-container">
@@ -260,13 +280,19 @@ function Auth() {
                     {/* FORM */}
 
                     <form onSubmit={handleSubmit} noValidate>
-                        <input
-                            type="text"
-                            name="username"
-                            placeholder="Username"
-                            value={form.username}
-                            onChange={handleChange}
-                        />
+                        <div className={`floating-field ${focusedField === 'username' || form.username ? 'focused' : ''}`}>
+                            <input
+                                type="text"
+                                name="username"
+                                id="auth-username"
+                                value={form.username}
+                                onChange={handleChange}
+                                onFocus={() => setFocusedField('username')}
+                                onBlur={() => setFocusedField(null)}
+                                required
+                            />
+                            <label htmlFor="auth-username">Username</label>
+                        </div>
 
                         {errors.username && (
                             <span className="error">
@@ -276,13 +302,19 @@ function Auth() {
 
                         {mode === "signup" && (
                             <>
-                                <input
-                                    type="email"
-                                    name="email"
-                                    placeholder="Email Address"
-                                    value={form.email}
-                                    onChange={handleChange}
-                                />
+                                <div className={`floating-field ${focusedField === 'email' || form.email ? 'focused' : ''}`}>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        id="auth-email"
+                                        value={form.email}
+                                        onChange={handleChange}
+                                        onFocus={() => setFocusedField('email')}
+                                        onBlur={() => setFocusedField(null)}
+                                        required
+                                    />
+                                    <label htmlFor="auth-email">Email Address</label>
+                                </div>
 
                                 {errors.email && (
                                     <span className="error">
@@ -292,7 +324,7 @@ function Auth() {
                             </>
                         )}
 
-                        <div className="password-field">
+                        <div className={`floating-field password-field ${focusedField === 'password' || form.password ? 'focused' : ''}`}>
                             <input
                                 type={
                                     showPassword
@@ -300,10 +332,14 @@ function Auth() {
                                         : "password"
                                 }
                                 name="password"
-                                placeholder="Password"
+                                id="auth-password"
                                 value={form.password}
                                 onChange={handleChange}
+                                onFocus={() => setFocusedField('password')}
+                                onBlur={() => setFocusedField(null)}
+                                required
                             />
+                            <label htmlFor="auth-password">Password</label>
 
                             <span
                                 className="show-btn"
@@ -327,13 +363,19 @@ function Auth() {
 
                         {mode === "signup" && (
                             <>
-                                <input
-                                    type="password"
-                                    name="confirmPassword"
-                                    placeholder="Confirm Password"
-                                    value={form.confirmPassword}
-                                    onChange={handleChange}
-                                />
+                                <div className={`floating-field ${focusedField === 'confirmPassword' || form.confirmPassword ? 'focused' : ''}`}>
+                                    <input
+                                        type="password"
+                                        name="confirmPassword"
+                                        id="auth-confirm"
+                                        value={form.confirmPassword}
+                                        onChange={handleChange}
+                                        onFocus={() => setFocusedField('confirmPassword')}
+                                        onBlur={() => setFocusedField(null)}
+                                        required
+                                    />
+                                    <label htmlFor="auth-confirm">Confirm Password</label>
+                                </div>
                                 {errors.confirmPassword && (
                                     <span className="error">
                                         {
@@ -354,10 +396,13 @@ function Auth() {
                         <button
                             type="submit"
                             className="submit-btn"
+                            disabled={isSubmitting}
                         >
-                            {mode === "login"
-                                ? "Login"
-                                : "Signup"}
+                            {isSubmitting 
+                                ? "Processing..."
+                                : mode === "login"
+                                    ? "Sign In"
+                                    : "Create Account"}
                         </button>
                     </form>
                 </div>
